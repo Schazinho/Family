@@ -1,0 +1,6 @@
+{
+  "name": "Edu&Kelly Family",
+  "description": "Rastreamento em tempo real do grupo de família com alertas de zonas seguras, modo offline e sincronização automática.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,200 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and personal tracking preferences (PII isolated to owner).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown to family members." },
+        "email": { "type": "string", "description": "Optional owner email address (never shared publicly)." },
+        "activeGroupId": { "type": "string", "description": "Currently selected family group document ID." },
+        "trackingEnabled": { "type": "boolean", "description": "Whether real-time GPS tracking is active." },
+        "offlineAlertsEnabled": { "type": "boolean", "description": "Whether local geofence and offline notifications are active." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "trackingEnabled", "offlineAlertsEnabled", "createdAt", "updatedAt"]
+    },
+    "FamilyGroup": {
+      "title": "FamilyGroup",
+      "description": "Shared family group metadata and bounded list of member UIDs.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Family group name." },
+        "inviteCode": { "type": "string", "description": "Unique uppercase alphanumeric invite code." },
+        "ownerId": { "type": "string", "description": "UID of the group creator/owner." },
+        "memberUids": { "type": "array", "description": "Bounded list (max 20) of authorized member UIDs." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["name", "inviteCode", "ownerId", "memberUids", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Exact-match lookup document mapping an invite code to a family group.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "description": "Referenced FamilyGroup document ID." },
+        "groupName": { "type": "string", "description": "Friendly name of the family group." },
+        "ownerId": { "type": "string", "description": "UID of the group owner." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["groupId", "groupName", "ownerId", "createdAt"]
+    },
+    "FamilyMemberStatus": {
+      "title": "FamilyMemberStatus",
+      "description": "Live location, battery, and safety status for a family group member.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Member Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Member display name." },
+        "latitude": { "type": "number", "description": "WGS84 latitude (-90..90)." },
+        "longitude": { "type": "number", "description": "WGS84 longitude (-180..180)." },
+        "accuracyMeters": { "type": "number", "description": "GPS accuracy radius in meters." },
+        "batteryPercent": { "type": "integer", "description": "Device battery percentage (0..100)." },
+        "charging": { "type": "boolean", "description": "Whether the device is currently charging." },
+        "statusLabel": { "type": "string", "enum": ["ONLINE", "MOVING", "OFFLINE", "SOS", "CHECKED_IN"], "description": "Current member status." },
+        "note": { "type": "string", "description": "Optional short status or check-in message." },
+        "sharingLocation": { "type": "boolean", "description": "Whether live location sharing is enabled." },
+        "recordedAt": { "type": "string", "format": "date-time", "description": "Timestamp of the GPS reading via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last sync timestamp via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "latitude", "longitude", "accuracyMeters", "batteryPercent", "charging", "statusLabel", "sharingLocation", "recordedAt", "updatedAt"]
+    },
+    "SafeZone": {
+      "title": "SafeZone",
+      "description": "Geofenced safe zone monitored online and offline on family devices.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "description": "Parent FamilyGroup ID." },
+        "name": { "type": "string", "description": "Safe zone name (e.g., Casa, Escola)." },
+        "category": { "type": "string", "enum": ["HOME", "SCHOOL", "WORK", "OTHER"], "description": "Zone icon category." },
+        "latitude": { "type": "number", "description": "Center latitude (-90..90)." },
+        "longitude": { "type": "number", "description": "Center longitude (-180..180)." },
+        "radiusMeters": { "type": "number", "description": "Geofence radius in meters (50..5000)." },
+        "notifyEnter": { "type": "boolean", "description": "Trigger notifications on zone arrival." },
+        "notifyExit": { "type": "boolean", "description": "Trigger notifications on zone departure." },
+        "createdBy": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["groupId", "name", "category", "latitude", "longitude", "radiusMeters", "notifyEnter", "notifyExit", "createdBy", "memberUids", "createdAt", "updatedAt"]
+    },
+    "AlertEvent": {
+      "title": "AlertEvent",
+      "description": "Family safety notification event (zone entry/exit, check-in, SOS, offline alert).",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "description": "Parent FamilyGroup ID." },
+        "userId": { "type": "string", "description": "Triggering member UID." },
+        "userName": { "type": "string", "description": "Triggering member display name." },
+        "type": { "type": "string", "enum": ["ENTER_ZONE", "EXIT_ZONE", "CHECK_IN", "SOS", "OFFLINE_NOTICE", "GROUP_JOINED"], "description": "Event category." },
+        "message": { "type": "string", "description": "Human-readable Portuguese alert message." },
+        "zoneName": { "type": "string", "description": "Optional related safe zone name." },
+        "latitude": { "type": "number", "description": "Event latitude (-90..90)." },
+        "longitude": { "type": "number", "description": "Event longitude (-180..180)." },
+        "offlineOrigin": { "type": "boolean", "description": "Whether the event originated while offline." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Event timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["groupId", "userId", "userName", "type", "message", "latitude", "longitude", "offlineOrigin", "memberUids", "createdAt"]
+    },
+    "DailyTask": {
+      "title": "DailyTask",
+      "description": "Shared daily family task with category, assignee, and completion state.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "description": "Parent FamilyGroup ID." },
+        "title": { "type": "string", "description": "Task description (2..100 chars)." },
+        "assignedToUid": { "type": "string", "description": "Assigned family member UID." },
+        "assignedToName": { "type": "string", "description": "Assigned family member display name." },
+        "createdBy": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "dateKey": { "type": "string", "description": "Date key formatted as YYYY-MM-DD." },
+        "category": { "type": "string", "enum": ["HOME", "STUDY", "HEALTH", "FINANCE", "OTHER"], "description": "Task category." },
+        "completed": { "type": "boolean", "description": "Whether the task is completed." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["groupId", "title", "assignedToUid", "assignedToName", "createdBy", "dateKey", "category", "completed", "memberUids", "createdAt", "updatedAt"]
+    },
+    "MonthlyGoal": {
+      "title": "MonthlyGoal",
+      "description": "Monthly financial education goal per family member using exact integer cents.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "description": "Parent FamilyGroup ID." },
+        "ownerUid": { "type": "string", "description": "Goal owner Firebase Auth UID." },
+        "ownerName": { "type": "string", "description": "Goal owner display name." },
+        "title": { "type": "string", "description": "Goal title (2..60 chars)." },
+        "pillar": { "type": "string", "enum": ["SAVE", "ESSENTIAL", "LEISURE", "STUDY"], "description": "Financial education pillar." },
+        "monthKey": { "type": "string", "description": "Month key formatted as YYYY-MM." },
+        "targetAmountCents": { "type": "integer", "description": "Monthly goal target in cents." },
+        "savedAmountCents": { "type": "integer", "description": "Accumulated amount saved in cents." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["groupId", "ownerUid", "ownerName", "title", "pillar", "monthKey", "targetAmountCents", "savedAmountCents", "memberUids", "createdAt", "updatedAt"]
+    },
+    "FinanceEntry": {
+      "title": "FinanceEntry",
+      "description": "Family member financial transaction (income, expense, or saving contribution).",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "description": "Parent FamilyGroup ID." },
+        "ownerUid": { "type": "string", "description": "Entry owner Firebase Auth UID." },
+        "ownerName": { "type": "string", "description": "Entry owner display name." },
+        "title": { "type": "string", "description": "Short entry label (2..60 chars)." },
+        "entryType": { "type": "string", "enum": ["INCOME", "EXPENSE", "SAVING"], "description": "Transaction type." },
+        "pillar": { "type": "string", "enum": ["SAVE", "ESSENTIAL", "LEISURE", "STUDY"], "description": "Financial education pillar." },
+        "amountCents": { "type": "integer", "description": "Positive amount in cents." },
+        "monthKey": { "type": "string", "description": "Month key formatted as YYYY-MM." },
+        "goalId": { "type": "string", "description": "Optional linked MonthlyGoal document ID." },
+        "memberUids": { "type": "array", "description": "Denormalized member UIDs for secure list queries." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["groupId", "ownerUid", "ownerName", "title", "entryType", "pillar", "amountCents", "monthKey", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and preferences."
+    },
+    "/familyGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/FamilyGroup" },
+      "description": "Shared family group metadata and membership list."
+    },
+    "/inviteCodes/{code}": {
+      "schema": { "$ref": "#/entities/InviteCode" },
+      "description": "Exact-match invite code lookup (list disabled)."
+    },
+    "/familyGroups/{groupId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/FamilyMemberStatus" },
+      "description": "Live member locations read directly by document ID."
+    },
+    "/familyGroups/{groupId}/safeZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/SafeZone" },
+      "description": "Shared geofenced safe zones."
+    },
+    "/familyGroups/{groupId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/AlertEvent" },
+      "description": "Real-time family alert timeline and offline-queued notices."
+    },
+    "/familyGroups/{groupId}/dailyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/DailyTask" },
+      "description": "Shared daily family tasks synced across devices with offline persistence."
+    },
+    "/familyGroups/{groupId}/monthlyGoals/{goalId}": {
+      "schema": { "$ref": "#/entities/MonthlyGoal" },
+      "description": "Monthly financial education goals per family member."
+    },
+    "/familyGroups/{groupId}/financeEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/FinanceEntry" },
+      "description": "Per-member income, expense, and saving ledger entries."
+    }
+  }
+}

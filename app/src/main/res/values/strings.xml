@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Edu&amp;Kelly Family</string>
+    <string name="tagline">Sua família sempre perto, mesmo sem sinal.</string>
+    <string name="sign_in_google">Entrar com Google</string>
+    <string name="offline_banner_title">Modo offline ativo</string>
+    <string name="offline_banner_subtitle">Notificações e alertas continuam salvos neste aparelho e serão sincronizados automaticamente.</string>
+    <string name="nav_map">Mapa</string>
+    <string name="nav_family">Família</string>
+    <string name="nav_zones">Zonas</string>
+    <string name="nav_alerts">Alertas</string>
+    <string name="notification_channel_tracking_name">Rastreamento em segundo plano</string>
+    <string name="notification_channel_tracking_desc">Mantém o monitoramento de localização e zonas seguras ativo mesmo offline.</string>
+    <string name="notification_channel_alerts_name">Alertas da família e zonas</string>
+    <string name="notification_channel_alerts_desc">Notificações de chegada, saída, check-ins e avisos offline.</string>
+    <string name="notification_channel_sos_name">Emergência SOS</string>
+    <string name="notification_channel_sos_desc">Alertas prioritários de emergência enviados pelo grupo familiar.</string>
+</resources>
