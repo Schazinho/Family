@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.example.service.NotificationHelper
 import com.example.ui.AppShell
+import com.example.ui.components.FamilyMapInitializer
 import com.example.ui.screens.AuthScreen
 import com.example.ui.theme.EloFamiliaTheme
 import com.google.firebase.Firebase
@@ -23,6 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        FamilyMapInitializer.ensureInitialized(this)
         NotificationHelper.createChannels(this)
         setContent {
             EloFamiliaTheme {

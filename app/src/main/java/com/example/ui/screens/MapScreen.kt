@@ -53,7 +53,7 @@ import com.example.ui.components.ConnectionPill
 import com.example.ui.components.MemberAvatar
 import com.example.ui.components.NoGroupOnboardingCard
 import com.example.ui.components.OfflineStatusBanner
-import com.example.ui.components.FamilyOsmMap
+import com.example.ui.components.FamilyMapView
 import com.example.ui.components.StatusBadge
 import com.example.ui.theme.LocalEloStatusColors
 
@@ -161,6 +161,27 @@ fun MapScreen(
         }
 
         if (activeGroup == null) {
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(24.dp),
+                tonalElevation = 1.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(250.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
+            ) {
+                FamilyMapView(
+                    members = emptyList(),
+                    safeZones = emptyList(),
+                    currentUserId = currentUserId,
+                    selectedMemberId = null,
+                    fallbackLat = latestLocation?.latitude ?: 0.0,
+                    fallbackLng = latestLocation?.longitude ?: 0.0,
+                    isOnline = isOnline,
+                    onMemberTapped = {},
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
             NoGroupOnboardingCard(
                 onCreateGroup = onCreateGroupClick,
                 onJoinGroup = onJoinGroupClick
@@ -178,7 +199,7 @@ fun MapScreen(
                 .height(380.dp)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
         ) {
-            FamilyOsmMap(
+            FamilyMapView(
                 members = members,
                 safeZones = safeZones,
                 currentUserId = currentUserId,
